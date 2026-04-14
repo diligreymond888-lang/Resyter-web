@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Reyster Website</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #d4eeff;
+  font-family: 'Nunito', sans-serif;
+  display: flex; justify-content: center; align-items: flex-start;
+  min-height: 100vh; padding: 30px 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap {
+  background: #b8dcf5; border-radius: 22px; padding: 16px;
+  border: 2.5px solid #aaccee; width: 480px; max-width: 100%;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* ── NAV ── */
+.nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.pill {
+  background: #f8b8d8; border: 2.5px solid #e080b0; border-radius: 50px;
+  padding: 7px 18px; font-family: 'Space Mono', monospace; font-size: 12px;
+  font-weight: 700; color: #444; cursor: pointer;
+  transition: background .15s, transform .1s; white-space: nowrap;
+  outline: none; display: inline-flex; align-items: center; gap: 5px; line-height: 1;
+  -webkit-user-select: none; user-select: none;
+}
+.pill:hover { background: #f5a0cc; transform: scale(1.03); }
+.pill:active { transform: scale(0.97); }
+.pill.on { background: #f080b8; color: #fff; }
+.pill [contenteditable] { outline: none; min-width: 20px; display: inline-block; }
+.pill [contenteditable]:focus { text-decoration: underline dotted #c050a0; }
+
+/* ── CARD ── */
+.card {
+  background: #e8f7e4; border: 2.5px solid #b0d8a8; border-radius: 18px;
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; }
+
+.handle {
+  background: #fff; border: 2px solid #c0ddb8; border-radius: 50px;
+  padding: 5px 14px; font-family: 'Space Mono', monospace; font-size: 12px;
+  color: #555; outline: none; min-width: 80px; max-width: 200px;
+}
+.handle:focus { border-color: #f080b8; }
+
+.wins { display: flex; gap: 6px; }
+.win {
+  width: 26px; height: 26px; border-radius: 6px; border: 2px solid #b0d8a8;
+  background: #fff; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #666; outline: none; transition: background .15s;
+}
+.win:hover { background: #e0f0dc; }
+
+.cbody { display: flex; gap: 12px; align-items: stretch; }
+
+/* ── PROFILE PIC ── */
+.pfp {
+  flex-shrink: 0; width: 108px; min-height: 120px; border-radius: 12px;
+  border: 2.5px solid #b0d8a8; overflow: hidden; background: #d0e8c8;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.pfp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pfp-ph {
+  font-size: 10px; color: #999; text-align: center; padding: 10px 6px;
+  line-height: 1.6; font-family: 'Space Mono', monospace;
+}
+.pfp input[type=file] { display: none; }
+
+.info { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.iblock {
+  background: #fff; border: 1.5px solid #c8e0c0; border-radius: 10px;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+}
+.ts { font-family: 'Space Mono', monospace; font-size: 10px; color: #bbb; line-height: 1; }
+.ita {
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+  color: #333; line-height: 1.45; background: transparent; border: none; outline: none;
+  width: 100%; resize: none; overflow: hidden; padding: 0; min-height: 18px; display: block;
+}
+.ita:focus { outline: 1px dashed #f080b8; border-radius: 3px; padding: 1px 3px; }
+
+/* ── PANELS ── */
+.panel { display: none; flex-direction: column; gap: 10px; }
+.panel-hdr {
+  font-family: 'Space Mono', monospace; font-size: 10px; color: #aaa;
+  text-transform: uppercase; letter-spacing: 1.2px; padding-bottom: 8px;
+  border-bottom: 1.5px dashed #b0d8a8;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+/* ── PHOTO GALLERY 2x2 ── */
+.add-ph-btn {
+  background: #f8b8d8; border: 1.5px solid #e080b0; border-radius: 50px;
+  padding: 3px 11px; font-size: 10px; font-family: 'Space Mono', monospace;
+  cursor: pointer; outline: none; color: #555; transition: background .15s;
+}
+.add-ph-btn:hover { background: #f5a0cc; }
+
+.pgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pslot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px; overflow: hidden;
+  background: #e8f5e4; border: 2px dashed #b8dab0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 5px;
+  transition: border-color .15s, transform .12s;
+}
+.pslot:hover { border-color: #f080b8; transform: scale(1.02); }
+.pslot.has { border-style: solid; border-color: #b8dab0; }
+.pslot.has:hover { border-color: #f080b8; }
+
+.pslot .ico  { font-size: 28px; opacity: .38; pointer-events: none; }
+.pslot .hint { font-family: 'Space Mono', monospace; font-size: 9px; color: #aac8a0; pointer-events: none; }
+
+.pslot img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer;
+}
+.pslot .rm {
+  position: absolute; top: 7px; right: 7px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(0,0,0,.55); border: none; color: #fff;
+  font-size: 12px; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  z-index: 3; padding: 0; transition: background .15s;
+}
+.pslot .rm:hover { background: rgba(200,0,60,.85); }
+.pslot.has:hover .rm { display: flex; }
+
+.pcbar  { display: flex; justify-content: center; padding-top: 2px; }
+.pclbl { font-family: 'Space Mono', monospace; font-size: 9px; color: #b0c8b0; letter-spacing: 1px; }
+
+/* ── ABOUT ── */
+.asec {
+  background: #fff; border: 1.5px solid #c8e0c0; border-radius: 12px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 5px;
+}
+.albl { font-family: 'Space Mono', monospace; font-size: 10px; color: #bbb; text-transform: uppercase; letter-spacing: 1px; line-height: 1; }
+.acont {
+  font-family: 'Nunito', sans-serif; font-size: 13px; color: #444; line-height: 1.6;
+  background: transparent; border: none; outline: none;
+  width: 100%; resize: none; overflow: hidden; padding: 0; min-height: 20px; display: block;
+}
+.acont:focus { outline: 1px dashed #f080b8; border-radius: 3px; padding: 1px 3px; }
+
+.atags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.atag {
+  background: #fce8f3; border: 1.5px solid #e8b8d8; border-radius: 50px;
+  padding: 3px 11px; font-size: 11px; font-family: 'Space Mono', monospace;
+  color: #c060a0; cursor: text; outline: none; display: inline-block; min-width: 10px;
+}
+.atag:focus { outline: 1px dashed #f080b8; border-radius: 50px; }
+.addtag {
+  background: #edf8ea; border: 1.5px dashed #a8d8a0; border-radius: 50px;
+  padding: 3px 11px; font-size: 11px; font-family: 'Space Mono', monospace;
+  color: #88b880; cursor: pointer; outline: none;
+}
+.addtag:hover { background: #d8f0d4; }
+
+/* ── AUDIO PLAYER ── */
+.audio-section {
+  background: #fff; border: 2px solid #e8b8d8; border-radius: 16px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.audio-header {
+  display: flex; align-items: center; gap: 8px;
+}
+.audio-icon {
+  font-size: 20px; flex-shrink: 0;
+}
+.audio-info {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+}
+.audio-title {
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+  color: #333; outline: none; background: transparent; border: none;
+  width: 100%; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.audio-title:focus { outline: 1px dashed #f080b8; border-radius: 3px; padding: 1px 3px; }
+.audio-artist {
+  font-family: 'Space Mono', monospace; font-size: 10px; color: #aaa;
+  outline: none; background: transparent; border: none;
+  width: 100%; padding: 0;
+}
+.audio-artist:focus { outline: 1px dashed #f080b8; border-radius: 3px; padding: 1px 3px; }
+
+.audio-controls {
+  display: flex; align-items: center; gap: 8px;
+}
+.audio-play-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #f8b8d8; border: 2px solid #e080b0;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #555; transition: background .15s, transform .1s;
+  flex-shrink: 0; outline: none;
+}
+.audio-play-btn:hover { background: #f5a0cc; transform: scale(1.05); }
+.audio-play-btn:active { transform: scale(0.95); }
+.audio-play-btn.playing { background: #f080b8; color: #fff; }
+
+.audio-progress-wrap {
+  flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+}
+.audio-progress {
+  width: 100%; height: 6px; border-radius: 3px;
+  -webkit-appearance: none; appearance: none;
+  background: #f0e0ea; outline: none; cursor: pointer;
+}
+.audio-progress::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px; background: #f0e0ea;
+}
+.audio-progress::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px;
+  border-radius: 50%; background: #f080b8; border: 2px solid #e060a0;
+  margin-top: -4px; cursor: pointer;
+}
+.audio-progress::-moz-range-track {
+  height: 6px; border-radius: 3px; background: #f0e0ea;
+}
+.audio-progress::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #f080b8; border: 2px solid #e060a0; cursor: pointer;
+}
+.audio-time {
+  font-family: 'Space Mono', monospace; font-size: 9px; color: #bbb;
+  display: flex; justify-content: space-between;
+}
+
+.audio-volume {
+  display: flex; align-items: center; gap: 4px;
+}
+.audio-vol-icon { font-size: 14px; color: #aaa; cursor: pointer; flex-shrink: 0; }
+.audio-vol-slider {
+  width: 60px; height: 4px;
+  -webkit-appearance: none; appearance: none;
+  background: #f0e0ea; border-radius: 2px; outline: none;
+}
+.audio-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px;
+  border-radius: 50%; background: #c8a0d8; border: 1.5px solid #a080b8; cursor: pointer;
+}
+.audio-vol-slider::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #c8a0d8; border: 1.5px solid #a080b8; cursor: pointer;
+}
+
+.audio-upload-area {
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+}
+.audio-upload-btn {
+  background: #edf8ea; border: 1.5px dashed #a8d8a0; border-radius: 50px;
+  padding: 4px 12px; font-size: 10px; font-family: 'Space Mono', monospace;
+  color: #88b880; cursor: pointer; outline: none; transition: background .15s;
+}
+.audio-upload-btn:hover { background: #d8f0d4; }
+.audio-url-input {
+  flex: 1; min-width: 120px; background: #fafafa; border: 1.5px solid #e0d0e8;
+  border-radius: 50px; padding: 4px 12px; font-size: 10px;
+  font-family: 'Space Mono', monospace; color: #666; outline: none;
+}
+.audio-url-input:focus { border-color: #f080b8; }
+.audio-url-input::placeholder { color: #ccc; }
+
+/* ── BOTTOM BAR ── */
+.bbar { display: flex; gap: 8px; }
+.bpill {
+  background: #f8b8d8; border: 2.5px solid #e080b0; border-radius: 50px;
+  padding: 8px 16px; font-family: 'Space Mono', monospace; font-size: 12px; color: #555;
+  display: flex; align-items: center; gap: 6px;
+  flex: 1; justify-content: center; min-width: 0; overflow: hidden;
+}
+.bpill [contenteditable] {
+  outline: none; min-width: 10px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 160px;
+}
+.bpill [contenteditable]:focus { text-decoration: underline dotted #c050a0; white-space: normal; }
+
+/* ── SAVE BAR ── */
+.sbar     { display: flex; flex-direction: column; gap: 8px; }
+.sbar-top { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.sbar-bot { display: flex; gap: 7px; align-items: center; }
+
+.sbtn {
+  flex-shrink: 0; background: #a8d8f8; border: 2.5px solid #70b0e8;
+  border-radius: 50px; padding: 8px 18px;
+  font-family: 'Space Mono', monospace; font-size: 11px; color: #224488;
+  cursor: pointer; outline: none; transition: background .15s, transform .1s; white-space: nowrap;
+}
+.sbtn:hover { background: #88ccf8; transform: scale(1.03); }
+.sbtn:active { transform: scale(0.97); }
+.sbtn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+.sstat { font-family: 'Space Mono', monospace; font-size: 10px; white-space: nowrap; flex-shrink: 0; display: none; }
+
+.lwrap {
+  flex: 1; min-width: 0; display: flex; align-items: center;
+  background: #fff; border: 2px solid #a0c8e8; border-radius: 50px;
+  padding: 0 12px; transition: border-color .15s; overflow: hidden;
+}
+.lwrap:focus-within { border-color: #70b0e8; }
+.linp {
+  flex: 1; min-width: 0; background: transparent; border: none; outline: none;
+  padding: 8px 0; font-family: 'Space Mono', monospace; font-size: 10px; color: #446688; width: 100%;
+}
+.linp::placeholder { color: #b0c8e0; font-style: italic; }
+.lobtn {
+  flex-shrink: 0; background: none; border: none; cursor: pointer;
+  font-size: 14px; padding: 2px 0 2px 6px; color: #70a8d8; line-height: 1;
+  transition: color .15s; display: none;
+}
+.lobtn:hover { color: #3070b8; }
+
+.cbtn {
+  flex-shrink: 0; background: #c8f0c8; border: 2px solid #88cc88; border-radius: 50px;
+  padding: 8px 16px; font-family: 'Space Mono', monospace; font-size: 11px; color: #336633;
+  cursor: pointer; outline: none; transition: background .15s, transform .1s; white-space: nowrap;
+}
+.cbtn:hover { background: #a8e8a8; transform: scale(1.03); }
+.cbtn:active { transform: scale(0.97); }
+
+/* ── LIGHTBOX ── */
+.lightbox-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; cursor: zoom-out;
+}
+.lightbox-overlay img {
+  max-width: 100%; max-height: 88vh; border-radius: 14px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.7); display: block; cursor: default;
+}
+
+/* ── LOADING OVERLAY ── */
+.loading-overlay {
+  position: fixed; inset: 0; background: #d4eeff;
+  z-index: 10000; display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px;
+}
+.loading-spinner {
+  width: 40px; height: 40px; border: 3px solid #aaccee;
+  border-top-color: #f080b8; border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  font-family: 'Space Mono', monospace; font-size: 12px; color: #888;
+}
+
+/* ── MOBILE RESPONSIVE ── */
+@media (max-width: 600px) {
+  body  { padding: 12px 8px; }
+  .wrap { padding: 12px; gap: 10px; border-radius: 18px; }
+  .nav  { gap: 6px; }
+  .pill { padding: 7px 14px; font-size: 11px; }
+  .cbody { gap: 8px; }
+  .pfp  { width: 90px; min-height: 100px; border-radius: 10px; }
+  .handle { font-size: 11px; padding: 4px 10px; max-width: 150px; }
+  .iblock { padding: 7px 9px; }
+  .ita { font-size: 12px; }
+  .ts { font-size: 9px; }
+  .bbar { gap: 6px; }
+  .bpill { padding: 7px 10px; font-size: 11px; }
+  .bpill [contenteditable] { max-width: 100px; }
+  .sbtn { padding: 8px 14px; font-size: 10px; }
+  .cbtn { padding: 8px 12px; font-size: 10px; }
+  .linp { font-size: 9px; padding: 7px 0; }
+  .pgrid { gap: 8px; }
+  .audio-section { padding: 10px 12px; }
+  .audio-play-btn { width: 32px; height: 32px; font-size: 14px; }
+  .audio-vol-slider { width: 40px; }
+  .audio-url-input { min-width: 80px; font-size: 9px; }
+  .asec { padding: 8px 10px; }
+  .acont { font-size: 12px; }
+  .atag { font-size: 10px; padding: 3px 9px; }
+  .sbar-bot { flex-wrap: wrap; }
+  .lwrap { min-width: 0; }
+}
+
+@media (max-width: 380px) {
+  body { padding: 8px 4px; }
+  .wrap { padding: 10px; gap: 8px; border-radius: 14px; }
+  .pill { padding: 6px 10px; font-size: 10px; }
+  .pfp { width: 76px; min-height: 86px; }
+  .handle { max-width: 120px; font-size: 10px; }
+  .ita { font-size: 11px; }
+  .bpill { padding: 6px 8px; font-size: 10px; }
+  .audio-controls { flex-wrap: wrap; }
+  .audio-volume { width: 100%; justify-content: center; margin-top: 2px; }
+  .sbar-top { flex-wrap: wrap; }
+}
+
+/* ═══ VIEWER MODE ═══ */
+body.vm .sbar                    { display: none !important; }
+body.vm .add-ph-btn              { display: none !important; }
+body.vm .addtag                  { display: none !important; }
+body.vm .rm                      { display: none !important; }
+body.vm .win                     { pointer-events: none !important; opacity: .4; }
+body.vm [contenteditable]        { pointer-events: none !important; cursor: default !important; }
+body.vm textarea                 { pointer-events: none !important; cursor: default !important; }
+body.vm input[type="text"]       { pointer-events: none !important; cursor: default !important; }
+body.vm .pfp                     { pointer-events: none !important; cursor: default !important; }
+body.vm .atag                    { pointer-events: none !important; cursor: default !important; }
+body.vm .pslot:not(.has)         { display: none !important; }
+body.vm .pslot.has               { cursor: pointer; }
+body.vm .audio-upload-area       { display: none !important; }
+body.vm .audio-title             { pointer-events: none !important; cursor: default !important; }
+body.vm .audio-artist            { pointer-events: none !important; cursor: default !important; }
+body.vm *:focus                  { outline: none !important; }
+body.vm .wrap::after {
+  content: 'view only';
+  display: block; text-align: center;
+  font-family: 'Space Mono', monospace; font-size: 9px; color: #aac8e0;
+  letter-spacing: 1.5px; padding: 4px 0 2px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">loading profile...</div>
+</div>
+
+<div class="wrap">
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="pill" id="btn-home" onclick="goHome()">
+      <span id="siteTitle" contenteditable="true" spellcheck="false"
+            onclick="event.stopPropagation()">Reyster Website</span>
+    </button>
+    <button class="pill" id="btn-001" onclick="showPanel('001')">
+      📁&nbsp;<span contenteditable="true" spellcheck="false" id="lbl001"
+                    onclick="event.stopPropagation()">001</span>
+    </button>
+    <button class="pill" id="btn-002" onclick="showPanel('002')">
+      📁&nbsp;<span contenteditable="true" spellcheck="false" id="lbl002"
+                    onclick="event.stopPropagation()">002</span>
+    </button>
+  </div>
+
+  <!-- HOME CARD -->
+  <div class="card" id="homePanel">
+    <div class="card-head">
+      <input class="handle" type="text" id="handleInput" value="@ handle" spellcheck="false">
+      <div class="wins">
+        <button class="win" title="decorative">✕</button>
+        <button class="win" title="decorative">−</button>
+        <button class="win" title="decorative">⧉</button>
+      </div>
+    </div>
+    <div class="cbody">
+      <div class="pfp" id="pfpWrap" title="tap to upload photo"
+           onclick="document.getElementById('pfpFile').click()">
+        <img id="pfpImg" src="" alt="profile photo" style="display:none">
+        <div class="pfp-ph" id="pfpPh">📷<br>tap to<br>upload</div>
+        <input type="file" id="pfpFile" accept="image/*" onchange="loadPfp(event)">
+      </div>
+      <div class="info">
+        <div class="iblock">
+          <div class="ts" id="tsBlock1">&gt; Today at 2:40 PM</div>
+          <textarea class="ita" id="nameBlock" spellcheck="false">your name ✦ info here</textarea>
+        </div>
+        <div class="iblock">
+          <div class="ts" id="tsBlock2">&gt; Today at 2:40 PM</div>
+          <textarea class="ita" id="noteBlock" spellcheck="false">add a note about yourself</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 001 — PHOTOS (2x2) -->
+  <div class="card panel" id="panel001">
+    <div class="panel-hdr">
+      <span>📁 photos</span>
+      <button class="add-ph-btn" onclick="addPhoto()">+ add photo</button>
+    </div>
+    <div class="pgrid">
+      <div class="pslot" id="ps0" onclick="pClick(0)">
+        <span class="ico">🖼️</span>
+        <span class="hint">tap to upload</span>
+        <input type="file" id="pf0" accept="image/*" style="display:none" onchange="pLoad(event,0)">
+      </div>
+      <div class="pslot" id="ps1" onclick="pClick(1)">
+        <span class="ico">🖼️</span>
+        <span class="hint">tap to upload</span>
+        <input type="file" id="pf1" accept="image/*" style="display:none" onchange="pLoad(event,1)">
+      </div>
+      <div class="pslot" id="ps2" onclick="pClick(2)">
+        <span class="ico">🖼️</span>
+        <span class="hint">tap to upload</span>
+        <input type="file" id="pf2" accept="image/*" style="display:none" onchange="pLoad(event,2)">
+      </div>
+      <div class="pslot" id="ps3" onclick="pClick(3)">
+        <span class="ico">🖼️</span>
+        <span class="hint">tap to upload</span>
+        <input type="file" id="pf3" accept="image/*" style="display:none" onchange="pLoad(event,3)">
+      </div>
+    </div>
+    <div class="pcbar">
+      <span class="pclbl" id="pcount">0 / 4 photos</span>
+    </div>
+  </div>
+
+  <!-- PANEL 002 — ABOUT -->
+  <div class="card panel" id="panel002">
+    <div class="panel-hdr"><span>📁 about / desc</span></div>
+    <div class="asec">
+      <div class="albl">✦ about me</div>
+      <textarea class="acont" spellcheck="false">write something about yourself ✦</textarea>
+    </div>
+    <div class="asec">
+      <div class="albl">✦ interests</div>
+      <textarea class="acont" spellcheck="false">add your interests ✦</textarea>
+    </div>
+    <div class="asec">
+      <div class="albl">✦ tags</div>
+      <div class="atags" id="tagList">
+        <span class="atag" contenteditable="true" spellcheck="false">#tag1</span>
+        <span class="atag" contenteditable="true" spellcheck="false">#tag2</span>
+        <button class="addtag" onclick="addTag()">+ tag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO PLAYER -->
+  <div class="audio-section" id="audioSection">
+    <div class="audio-header">
+      <span class="audio-icon">♪</span>
+      <div class="audio-info">
+        <input type="text" class="audio-title" id="audioTitle" value="Song Title" spellcheck="false" placeholder="song title">
+        <input type="text" class="audio-artist" id="audioArtist" value="Artist Name" spellcheck="false" placeholder="artist name">
+      </div>
+    </div>
+    <div class="audio-controls">
+      <button class="audio-play-btn" id="audioPlayBtn" onclick="toggleAudio()" title="Play/Pause">▶</button>
+      <div class="audio-progress-wrap">
+        <input type="range" class="audio-progress" id="audioProgress" min="0" max="100" value="0" step="0.1">
+        <div class="audio-time">
+          <span id="audioCurrentTime">0:00</span>
+          <span id="audioDuration">0:00</span>
+        </div>
+      </div>
+      <div class="audio-volume">
+        <span class="audio-vol-icon" onclick="toggleMute()">🔊</span>
+        <input type="range" class="audio-vol-slider" id="audioVolume" min="0" max="100" value="80">
+      </div>
+    </div>
+    <div class="audio-upload-area">
+      <button class="audio-upload-btn" onclick="document.getElementById('audioFile').click()">📁 upload audio</button>
+      <input type="text" class="audio-url-input" id="audioUrlInput" placeholder="or paste audio URL..." spellcheck="false">
+      <button class="audio-upload-btn" onclick="loadAudioUrl()">load</button>
+      <input type="file" id="audioFile" accept="audio/*" style="display:none" onchange="loadAudioFile(event)">
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bbar">
+    <div class="bpill">
+      <span>🐾</span>
+      <span contenteditable="true" spellcheck="false" id="clickTxt">click me</span>
+    </div>
+  </div>
+
+  <!-- SAVE BAR -->
+  <div class="sbar">
+    <div class="sbar-top">
+      <button class="sbtn" id="savBtn" onclick="doSave()">💾 save &amp; share</button>
+      <span class="sstat" id="sstat"></span>
+    </div>
+    <div class="sbar-bot">
+      <div class="lwrap">
+        <input class="linp" type="text" id="linkInp"
+               placeholder="click save to generate your link..." readonly>
+        <button class="lobtn" id="lobtn" onclick="openLink()" title="open link">🔗</button>
+      </div>
+      <button class="cbtn" onclick="copyLink()">copy</button>
+    </div>
+  </div>
+
+</div><!-- /.wrap -->
+
+<audio id="audioElement" preload="metadata"></audio>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   REYSTER WEBSITE — v9  (Cloud-powered with Netlify Blobs)
+
+   SHARE LINK DESIGN:
+   ──────────────────
+   Profiles are saved to Netlify Blobs via serverless functions.
+   Each profile gets a unique 16-character alphanumeric ID.
+   Share link format: /p/XXXXXXXXXXXXXXXX (clean, short URLs)
+
+   Owner flow:  open site → edit → save → copy link → share
+   Viewer flow: open /p/ID → page loads profile from API → view-only
+
+   Audio: Supports uploaded audio files (stored as base64) and
+   external audio URLs. Full playback controls with progress,
+   volume, and play/pause.
+═══════════════════════════════════════════════════════════════ */
+
+var LS = 'reyster_v9';
+var G  = { pfp: null, photos: [null,null,null,null], audioData: null, audioUrl: null, profileId: null };
+
+/* ── update timestamp display to current time ── */
+(function updateTimestamps() {
+  var now = new Date();
+  var h = now.getHours();
+  var m = now.getMinutes();
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  var timeStr = '> Today at ' + h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+  var t1 = document.getElementById('tsBlock1');
+  var t2 = document.getElementById('tsBlock2');
+  if (t1) t1.textContent = timeStr;
+  if (t2) t2.textContent = timeStr;
+})();
+
+/* ── sanitize text to prevent XSS ── */
+function sanitize(str) {
+  if (!str) return '';
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ── status message ── */
+function flash(msg, col) {
+  var el = document.getElementById('sstat');
+  el.textContent = msg;
+  el.style.color  = col || '#558855';
+  el.style.display = 'inline';
+  clearTimeout(flash._t);
+  flash._t = setTimeout(function(){ el.style.display = 'none'; }, 3500);
+}
+
+/* ── textarea auto-resize ── */
+function resizeTA(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+function initTAs(root) {
+  (root || document).querySelectorAll('textarea').forEach(function(ta) {
+    resizeTA(ta);
+    if (!ta._init) {
+      ta._init = true;
+      ta.addEventListener('input', function(){ resizeTA(ta); });
+    }
+  });
+}
+
+/* ── panel navigation ── */
+var curPanel = 'home';
+
+function showPanel(id) {
+  ['001','002'].forEach(function(n) {
+    document.getElementById('btn-' + n).classList.remove('on');
+    var p = document.getElementById('panel' + n);
+    p.style.display = 'none';
+  });
+
+  if (curPanel === id) {
+    curPanel = 'home';
+    document.getElementById('homePanel').style.display = 'flex';
+    return;
+  }
+
+  curPanel = id;
+  document.getElementById('homePanel').style.display = 'none';
+  var panel = document.getElementById('panel' + id);
+  panel.style.display = 'flex';
+  document.getElementById('btn-' + id).classList.add('on');
+  setTimeout(function(){ initTAs(panel); }, 10);
+}
+
+function goHome() {
+  curPanel = 'home';
+  ['001','002'].forEach(function(n) {
+    document.getElementById('btn-' + n).classList.remove('on');
+    document.getElementById('panel' + n).style.display = 'none';
+  });
+  document.getElementById('homePanel').style.display = 'flex';
+}
+
+/* hide panels on load */
+document.getElementById('panel001').style.display = 'none';
+document.getElementById('panel002').style.display = 'none';
+
+/* ── profile picture ── */
+function loadPfp(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { flash('image too large (max 5MB)', '#cc4444'); return; }
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    compressImg(ev.target.result, 200, 0.55, function(small) {
+      G.pfp = small;
+      var img = document.getElementById('pfpImg');
+      img.src = small; img.style.display = 'block';
+      document.getElementById('pfpPh').style.display = 'none';
+    });
+  };
+  reader.readAsDataURL(f);
+}
+
+/* ── image compression ── */
+function compressImg(src, size, quality, cb) {
+  var img = new Image();
+  img.onload = function() {
+    var canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    var ctx = canvas.getContext('2d');
+    var side = Math.min(img.width, img.height);
+    var ox = (img.width  - side) / 2;
+    var oy = (img.height - side) / 2;
+    ctx.drawImage(img, ox, oy, side, side, 0, 0, size, size);
+    cb(canvas.toDataURL('image/jpeg', quality));
+  };
+  img.onerror = function() { cb(src); };
+  img.src = src;
+}
+
+/* ── photo gallery ── */
+function updCount() {
+  var n = G.photos.filter(Boolean).length;
+  var el = document.getElementById('pcount');
+  if (el) el.textContent = n + ' / 4 photos';
+}
+
+function addPhoto() {
+  for (var i = 0; i < 4; i++) {
+    if (!G.photos[i]) { document.getElementById('pf' + i).click(); return; }
+  }
+  flash('all 4 slots filled', '#888888');
+}
+
+function pClick(i) {
+  var isVM = document.body.classList.contains('vm');
+  if (G.photos[i]) {
+    lightbox(G.photos[i]);
+    return;
+  }
+  if (!isVM) {
+    document.getElementById('pf' + i).click();
+  }
+}
+
+function pLoad(e, i) {
+  var f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { flash('image too large (max 5MB)', '#cc4444'); return; }
+  e.target.value = '';
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    compressImg(ev.target.result, 280, 0.48, function(small) {
+      G.photos[i] = small;
+      renderSlot(i, small);
+      updCount();
+    });
+  };
+  reader.readAsDataURL(f);
+}
+
+function renderSlot(i, src) {
+  var slot = document.getElementById('ps' + i);
+  if (!slot) return;
+  var isVM = document.body.classList.contains('vm');
+  slot.innerHTML = '';
+  var img = document.createElement('img');
+  img.src = src;
+  img.alt = 'photo ' + (i + 1);
+  (function(s){ img.addEventListener('click', function(ev){ ev.stopPropagation(); lightbox(s); }); })(src);
+  slot.appendChild(img);
+  if (!isVM) {
+    var rm = document.createElement('button');
+    rm.className = 'rm';
+    rm.textContent = '✕';
+    rm.title = 'remove photo';
+    (function(idx){ rm.addEventListener('click', function(ev){ ev.stopPropagation(); removeSlot(idx); }); })(i);
+    slot.appendChild(rm);
+  }
+  slot.classList.add('has');
+}
+
+function removeSlot(i) {
+  G.photos[i] = null;
+  var slot = document.getElementById('ps' + i);
+  if (!slot) return;
+  slot.innerHTML =
+    '<span class="ico">🖼️</span>' +
+    '<span class="hint">tap to upload</span>' +
+    '<input type="file" id="pf' + i + '" accept="image/*" style="display:none" onchange="pLoad(event,' + i + ')">';
+  slot.classList.remove('has');
+  updCount();
+}
+
+/* ── lightbox ── */
+function lightbox(src) {
+  var lb = document.createElement('div');
+  lb.className = 'lightbox-overlay';
+  var img = document.createElement('img');
+  img.src = src;
+  img.alt = 'photo enlarged';
+  img.addEventListener('click', function(ev){ ev.stopPropagation(); });
+  lb.appendChild(img);
+  lb.addEventListener('click', function(){ if (lb.parentNode) document.body.removeChild(lb); });
+  function escHandler(ev) {
+    if (ev.key === 'Escape') {
+      if (lb.parentNode) document.body.removeChild(lb);
+      document.removeEventListener('keydown', escHandler);
+    }
+  }
+  document.addEventListener('keydown', escHandler);
+  document.body.appendChild(lb);
+}
+
+/* ── tags ── */
+function addTag() {
+  var list = document.getElementById('tagList');
+  var btn  = list.querySelector('.addtag');
+  var tag  = document.createElement('span');
+  tag.className = 'atag';
+  tag.contentEditable = 'true';
+  tag.spellcheck = false;
+  tag.textContent = '#newtag';
+  tag.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); tag.blur(); }
+  });
+  list.insertBefore(tag, btn);
+  var range = document.createRange();
+  range.selectNodeContents(tag);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  tag.focus();
+}
+
+/* ═══════════════════════════════════════
+   AUDIO PLAYER
+═══════════════════════════════════════ */
+var audioEl = document.getElementById('audioElement');
+var isPlaying = false;
+var isSeeking = false;
+
+function formatTime(sec) {
+  if (isNaN(sec) || !isFinite(sec)) return '0:00';
+  var m = Math.floor(sec / 60);
+  var s = Math.floor(sec % 60);
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function toggleAudio() {
+  if (!audioEl.src || audioEl.src === window.location.href) {
+    flash('upload or paste an audio URL first', '#cc8844');
+    return;
+  }
+  if (isPlaying) {
+    audioEl.pause();
+  } else {
+    audioEl.play().catch(function() {
+      flash('unable to play audio — check URL or file', '#cc4444');
+    });
+  }
+}
+
+audioEl.addEventListener('play', function() {
+  isPlaying = true;
+  document.getElementById('audioPlayBtn').textContent = '⏸';
+  document.getElementById('audioPlayBtn').classList.add('playing');
+});
+
+audioEl.addEventListener('pause', function() {
+  isPlaying = false;
+  document.getElementById('audioPlayBtn').textContent = '▶';
+  document.getElementById('audioPlayBtn').classList.remove('playing');
+});
+
+audioEl.addEventListener('ended', function() {
+  isPlaying = false;
+  document.getElementById('audioPlayBtn').textContent = '▶';
+  document.getElementById('audioPlayBtn').classList.remove('playing');
+  document.getElementById('audioProgress').value = 0;
+  document.getElementById('audioCurrentTime').textContent = '0:00';
+});
+
+audioEl.addEventListener('timeupdate', function() {
+  if (isSeeking) return;
+  var prog = document.getElementById('audioProgress');
+  var dur = audioEl.duration;
+  if (dur && isFinite(dur)) {
+    prog.value = (audioEl.currentTime / dur) * 100;
+    document.getElementById('audioCurrentTime').textContent = formatTime(audioEl.currentTime);
+  }
+});
+
+audioEl.addEventListener('loadedmetadata', function() {
+  document.getElementById('audioDuration').textContent = formatTime(audioEl.duration);
+});
+
+audioEl.addEventListener('durationchange', function() {
+  document.getElementById('audioDuration').textContent = formatTime(audioEl.duration);
+});
+
+audioEl.addEventListener('error', function() {
+  if (audioEl.src && audioEl.src !== window.location.href) {
+    flash('audio error — check your file or URL', '#cc4444');
+  }
+});
+
+/* Progress seek */
+var progressEl = document.getElementById('audioProgress');
+progressEl.addEventListener('mousedown', function() { isSeeking = true; });
+progressEl.addEventListener('touchstart', function() { isSeeking = true; }, { passive: true });
+progressEl.addEventListener('input', function() {
+  if (audioEl.duration && isFinite(audioEl.duration)) {
+    document.getElementById('audioCurrentTime').textContent = formatTime((progressEl.value / 100) * audioEl.duration);
+  }
+});
+progressEl.addEventListener('change', function() {
+  if (audioEl.duration && isFinite(audioEl.duration)) {
+    audioEl.currentTime = (progressEl.value / 100) * audioEl.duration;
+  }
+  isSeeking = false;
+});
+progressEl.addEventListener('mouseup', function() { isSeeking = false; });
+progressEl.addEventListener('touchend', function() { isSeeking = false; });
+
+/* Volume control */
+var volumeEl = document.getElementById('audioVolume');
+audioEl.volume = 0.8;
+volumeEl.addEventListener('input', function() {
+  audioEl.volume = volumeEl.value / 100;
+  audioEl.muted = false;
+  updateVolIcon();
+});
+
+function updateVolIcon() {
+  var icon = document.querySelector('.audio-vol-icon');
+  if (!icon) return;
+  if (audioEl.muted || audioEl.volume === 0) icon.textContent = '🔇';
+  else if (audioEl.volume < 0.5) icon.textContent = '🔉';
+  else icon.textContent = '🔊';
+}
+
+function toggleMute() {
+  audioEl.muted = !audioEl.muted;
+  updateVolIcon();
+}
+
+/* Upload audio file */
+function loadAudioFile(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) {
+    flash('audio file too large (max 5MB)', '#cc4444');
+    e.target.value = '';
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    G.audioData = ev.target.result;
+    G.audioUrl = null;
+    audioEl.src = G.audioData;
+    audioEl.load();
+    document.getElementById('audioUrlInput').value = '';
+    flash('audio loaded ✓', '#558855');
+  };
+  reader.onerror = function() { flash('failed to read audio file', '#cc4444'); };
+  reader.readAsDataURL(f);
+}
+
+/* Load audio from URL */
+function loadAudioUrl() {
+  var url = document.getElementById('audioUrlInput').value.trim();
+  if (!url) { flash('paste an audio URL first', '#cc8844'); return; }
+  try { new URL(url); } catch (e) { flash('invalid URL', '#cc4444'); return; }
+  G.audioUrl = url;
+  G.audioData = null;
+  audioEl.src = url;
+  audioEl.load();
+  flash('audio URL loaded ✓', '#558855');
+}
+
+/* ═══════════════════════════════════════
+   GATHER / LOAD STATE
+═══════════════════════════════════════ */
+function gather() {
+  var tags = [], about = [];
+  document.querySelectorAll('#tagList .atag').forEach(function(t){ tags.push(t.textContent.trim()); });
+  document.querySelectorAll('#panel002 .acont').forEach(function(t){ about.push(t.value); });
+  return {
+    v:         9,
+    title:     document.getElementById('siteTitle').textContent.trim(),
+    handle:    document.getElementById('handleInput').value,
+    lbl001:    document.getElementById('lbl001').textContent.trim(),
+    lbl002:    document.getElementById('lbl002').textContent.trim(),
+    name:      document.getElementById('nameBlock').value,
+    note:      document.getElementById('noteBlock').value,
+    song:      document.getElementById('audioTitle').value.trim(),
+    artist:    document.getElementById('audioArtist').value.trim(),
+    songUrl:   G.audioUrl || null,
+    audioData: G.audioData || null,
+    click:     document.getElementById('clickTxt').textContent.trim(),
+    pfp:       G.pfp || null,
+    photos:    G.photos.slice(),
+    about:     about,
+    tags:      tags
+  };
+}
+
+function loadState(s) {
+  if (!s) return;
+  if (s.title)              document.getElementById('siteTitle').textContent  = s.title;
+  if (s.handle)             document.getElementById('handleInput').value      = s.handle;
+  if (s.lbl001)             document.getElementById('lbl001').textContent     = s.lbl001;
+  if (s.lbl002)             document.getElementById('lbl002').textContent     = s.lbl002;
+  if (s.name !== undefined) document.getElementById('nameBlock').value        = s.name;
+  if (s.note !== undefined) document.getElementById('noteBlock').value        = s.note;
+  if (s.click)              document.getElementById('clickTxt').textContent   = s.click;
+
+  /* Page title */
+  if (s.title) document.title = s.title;
+
+  /* Audio */
+  if (s.song)   document.getElementById('audioTitle').value  = s.song;
+  if (s.artist) document.getElementById('audioArtist').value = s.artist;
+  if (s.audioData) {
+    G.audioData = s.audioData;
+    G.audioUrl = null;
+    audioEl.src = s.audioData;
+    audioEl.load();
+  } else if (s.songUrl) {
+    G.audioUrl = s.songUrl;
+    G.audioData = null;
+    audioEl.src = s.songUrl;
+    audioEl.load();
+    document.getElementById('audioUrlInput').value = s.songUrl;
+  }
+
+  /* Profile pic */
+  if (s.pfp) {
+    var pi = document.getElementById('pfpImg');
+    pi.src = s.pfp; pi.style.display = 'block';
+    document.getElementById('pfpPh').style.display = 'none';
+    G.pfp = s.pfp;
+  }
+
+  /* Photos */
+  G.photos = [null, null, null, null];
+  if (s.photos && Array.isArray(s.photos)) {
+    s.photos.forEach(function(src, i){
+      if (i < 4 && src) G.photos[i] = src;
+    });
+  }
+
+  /* About text */
+  if (s.about && s.about.length) {
+    document.querySelectorAll('#panel002 .acont').forEach(function(ta, i){
+      if (s.about[i] !== undefined) ta.value = s.about[i];
+    });
+  }
+
+  /* Tags */
+  if (s.tags && s.tags.length) {
+    var list = document.getElementById('tagList');
+    var btn  = list.querySelector('.addtag');
+    list.querySelectorAll('.atag').forEach(function(t){ t.remove(); });
+    s.tags.forEach(function(t){
+      var tag = document.createElement('span');
+      tag.className = 'atag'; tag.contentEditable = 'true'; tag.spellcheck = false;
+      tag.textContent = t;
+      tag.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') { e.preventDefault(); tag.blur(); }
+      });
+      list.insertBefore(tag, btn);
+    });
+  }
+
+  setTimeout(function(){ initTAs(); }, 30);
+}
+
+function renderAllSlots() {
+  G.photos.forEach(function(src, i){
+    if (src) renderSlot(i, src);
+  });
+  updCount();
+}
+
+/* ── set link field ── */
+function setLink(url) {
+  var inp = document.getElementById('linkInp');
+  inp.value = url; inp.title = url;
+  document.getElementById('lobtn').style.display = 'inline-block';
+}
+
+function openLink() {
+  var u = document.getElementById('linkInp').value;
+  if (u) window.open(u, '_blank', 'noopener,noreferrer');
+}
+
+/* ═══════════════════════════════════════
+   SAVE TO CLOUD & GENERATE LINK
+═══════════════════════════════════════ */
+function doSave() {
+  var btn = document.getElementById('savBtn');
+  btn.disabled = true; btn.textContent = '⏳ saving...';
+  document.getElementById('sstat').style.display = 'none';
+
+  var state = gather();
+
+  /* Also save to localStorage as backup */
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {}
+
+  /* Build request body */
+  var body = Object.assign({}, state);
+  if (G.profileId) body._id = G.profileId;
+
+  fetch('/api/profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+  .then(function(res) {
+    if (!res.ok) return res.json().then(function(d) { throw new Error(d.error || 'save failed'); });
+    return res.json();
+  })
+  .then(function(data) {
+    G.profileId = data.id;
+    try { localStorage.setItem(LS + '_id', data.id); } catch(e) {}
+
+    var shareUrl = window.location.origin + '/p/' + data.id;
+    setLink(shareUrl);
+    btn.disabled = false; btn.textContent = '💾 save & share';
+    flash('saved! copy & share your link ✓', '#558855');
+  })
+  .catch(function(err) {
+    btn.disabled = false; btn.textContent = '💾 save & share';
+    flash('error: ' + (err.message || 'save failed'), '#cc4444');
+    console.error('Save error:', err);
+  });
+}
+
+/* ── COPY LINK ── */
+function copyLink() {
+  var val = document.getElementById('linkInp').value;
+  if (!val) { flash('click save first!', '#cc8844'); return; }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val)
+      .then(function(){ flash('copied! paste & share ✓', '#558855'); })
+      .catch(function(){ fallbackCopy(val); });
+  } else {
+    fallbackCopy(val);
+  }
+}
+
+function fallbackCopy(val) {
+  var ta = document.createElement('textarea');
+  ta.value = val; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, 99999);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  if (ok) {
+    flash('copied! paste & share ✓', '#558855');
+  } else {
+    var inp = document.getElementById('linkInp');
+    inp.removeAttribute('readonly'); inp.focus();
+    inp.select(); inp.setSelectionRange(0, 99999);
+    setTimeout(function(){ inp.setAttribute('readonly',''); }, 4000);
+    flash('select all & copy manually', '#cc8844');
+  }
+}
+
+/* ── lock everything for viewer mode ── */
+function lockForViewer() {
+  document.querySelectorAll('[contenteditable]').forEach(function(el){
+    el.setAttribute('contenteditable', 'false');
+  });
+  document.querySelectorAll('textarea, input[type="text"]').forEach(function(el){
+    el.setAttribute('readonly', ''); el.tabIndex = -1;
+  });
+  var wrap = document.getElementById('pfpWrap');
+  if (wrap) { wrap.onclick = null; wrap.style.cursor = 'default'; }
+  document.querySelectorAll('input[type="file"]').forEach(function(el){
+    el.disabled = true;
+  });
+  /* Hide empty photo slots in viewer mode */
+  G.photos.forEach(function(src, i) {
+    if (!src) {
+      var slot = document.getElementById('ps' + i);
+      if (slot) slot.style.display = 'none';
+    }
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   BOOT
+════════════════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', function() {
+
+  initTAs();
+
+  var loadingEl = document.getElementById('loadingOverlay');
+
+  /* Check if we're on a /p/XXXXXXXXXXXXXXXX profile page */
+  var pathMatch = window.location.pathname.match(/^\/p\/([A-Za-z0-9]{16})$/);
+
+  /* Also support legacy hash-based links */
+  var hash = window.location.hash;
+  var hashStr = (hash && hash.length > 1) ? hash.slice(1) : '';
+
+  if (pathMatch) {
+    /* ═══ VIEWER MODE — Load from cloud ═══ */
+    var profileId = pathMatch[1];
+    loadingEl.style.display = 'flex';
+
+    fetch('/api/profile/' + profileId)
+      .then(function(res) {
+        if (!res.ok) throw new Error('Profile not found');
+        return res.json();
+      })
+      .then(function(data) {
+        document.body.classList.add('vm');
+        loadState(data);
+        renderAllSlots();
+        lockForViewer();
+        loadingEl.style.display = 'none';
+      })
+      .catch(function(err) {
+        var textEl = document.getElementById('loadingText');
+        if (textEl) textEl.textContent = '😔 profile not found';
+        var spinner = loadingEl.querySelector('.loading-spinner');
+        if (spinner) spinner.style.display = 'none';
+        setTimeout(function() {
+          loadingEl.style.display = 'none';
+        }, 2500);
+        console.error('Load error:', err);
+      });
+
+  } else if (hashStr) {
+    /* ═══ LEGACY VIEWER MODE — hash-based ═══ */
+    loadingEl.style.display = 'none';
+    var shared = null;
+    try {
+      var s = hashStr.replace(/-/g,'+').replace(/_/g,'/');
+      var rem = s.length % 4;
+      if (rem) s += '===='.slice(0, 4 - rem);
+      shared = JSON.parse(decodeURIComponent(escape(atob(s))));
+    } catch(e) { shared = null; }
+
+    if (shared && shared.v) {
+      document.body.classList.add('vm');
+      loadState(shared);
+      renderAllSlots();
+      lockForViewer();
+    }
+
+  } else {
+    /* ═══ OWNER / EDIT MODE ═══ */
+    loadingEl.style.display = 'none';
+
+    /* Restore profile ID */
+    try { G.profileId = localStorage.getItem(LS + '_id') || null; } catch(e) {}
+
+    /* Check for old version ID and migrate */
+    if (!G.profileId) {
+      try { G.profileId = localStorage.getItem('reyster_v8_id') || null; } catch(e) {}
+    }
+
+    try {
+      /* Try current version localStorage first */
+      var raw = localStorage.getItem(LS);
+      /* Fall back to v8 data if no v9 data yet */
+      if (!raw) { raw = localStorage.getItem('reyster_v8'); }
+      if (raw) {
+        var saved = JSON.parse(raw);
+        loadState(saved);
+        renderAllSlots();
+        /* Rebuild link if we have a profile ID */
+        if (G.profileId) {
+          setLink(window.location.origin + '/p/' + G.profileId);
+        }
+      }
+    } catch(e) {
+      console.warn('localStorage error, clearing:', e);
+      try { localStorage.removeItem(LS); } catch(e2) {}
+    }
+  }
+
+});
+</script>
+</body>
+</html>
